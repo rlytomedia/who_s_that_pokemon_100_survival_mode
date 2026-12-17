@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Who's That Pokémon? — 100 Survival Mode</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --poke-red: #ef4444;
+      --poke-yellow: #facc15;
+      --poke-blue: #3b82f6;
+      --midnight: #0b0f19;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 20% 20%, #7f1d1d 0%, #090d16 55%, #03050a 100%);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    .font-poke {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Realistic Smartphone Chassis */
+    .phone-chassis {
+      width: 100%;
+      max-width: 400px;
+      height: 820px;
+      max-height: 94vh;
+      background: linear-gradient(145deg, #27272a, #18181b 40%, #09090b 100%);
+      border-radius: 48px;
+      padding: 12px;
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.85),
+        0 0 0 2px #3f3f46,
+        inset 0 0 8px rgba(255, 255, 255, 0.15);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phone-chassis::before {
+      content: '';
+      position: absolute;
+      left: -4px;
+      top: 140px;
+      width: 4px;
+      height: 46px;
+      background: #3f3f46;
+      border-radius: 4px 0 0 4px;
+    }
+    .phone-chassis::after {
+      content: '';
+      position: absolute;
+      right: -4px;
+      top: 180px;
+      width: 4px;
+      height: 68px;
+      background: #3f3f46;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .phone-screen {
+      flex: 1;
+      background: #090d16;
+      border-radius: 38px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .dynamic-island {
+      width: 112px;
+      height: 26px;
+      background: #000000;
+      border-radius: 20px;
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+    }
+    .camera-lens {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #38bdf8 0%, #1e3a8a 45%, #020617 100%);
+      border: 1px solid #1e293b;
+    }
+
+    .home-wallpaper {
+      background:
+        radial-gradient(circle at 80% 15%, rgba(239, 68, 68, 0.32), transparent 45%),
+        radial-gradient(circle at 20% 78%, rgba(245, 158, 11, 0.26), transparent 50%),
+        linear-gradient(170deg, #0f172a 0%, #1e1b2e 52%, #090d16 100%);
+    }
+
+    /* Silhouette "Who's That Pokémon?" Stage */
+    .poke-stage {
+      background: radial-gradient(circle at center, #38bdf8 0%, #1d4ed8 55%, #1e3a8a 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .poke-stage::before {
+      content: '';
+      position: absolute;
+      inset: -30%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 255, 255, 0.08) 0deg 15deg,
+        transparent 15deg 30deg
+      );
+      animation: spinSlow 24s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Silhouette Effect */
+    .poke-sprite {
+      transition: filter 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .poke-silhouette {
+      filter: brightness(0) invert(0) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.6));
+      transform: scale(0.95);
+    }
+    .poke-revealed {
+      filter: brightness(1) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5));
+      transform: scale(1.06);
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.3);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(250, 204, 21, 0.45);
+      border-radius: 9999px;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    .app-icon-btn {
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .app-icon-btn:active {
+      transform: scale(0.9);
+    }
+
+    .option-btn {
+      transition: all 0.18s ease;
+    }
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: rgba(250, 204, 21, 0.7);
+      background: rgba(30, 41, 59, 0.95);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Smartphone Chassis -->
+  <div class="phone-chassis">
+    <div class="phone-screen" id="phoneScreen">
+      <!-- Dynamic Island -->
+      <div class="dynamic-island">
+        <div class="camera-lens"></div>
+      </div>
+
+      <!-- Status Bar -->
+      <div class="h-10 px-6 pt-2 flex items-center justify-between text-[11px] font-semibold text-slate-200 z-40 select-none shrink-0">
+        <span id="statusTime">17:36</span>
+        <div class="flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-yellow-400" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="2" y="16" width="3" height="6" rx="1"/>
+            <rect x="7" y="12" width="3" height="10" rx="1"/>
+            <rect x="12" y="8" width="3" height="14" rx="1"/>
+            <rect x="17" y="4" width="3" height="18" rx="1"/>
+          </svg>
+          <span class="text-[10px] tracking-tighter text-rose-400 font-bold">SURVIVAL</span>
+          <div class="w-5 h-2.5 border border-slate-300 rounded-[3px] p-[1px] flex items-center">
+            <div class="w-full h-full bg-emerald-400 rounded-[1px]"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 1: PHONE HOME SCREEN                                 -->
+      <!-- ========================================================= -->
+      <div id="viewHome" class="flex-1 home-wallpaper flex flex-col justify-between p-5 pt-4 relative overflow-hidden">
+        <!-- Top Widget: PokéNav Survival Stats -->
+        <div class="mt-2 z-10">
+          <div class="bg-slate-900/65 backdrop-blur-md border border-rose-500/35 rounded-3xl p-4 shadow-lg">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-[11px] uppercase tracking-widest text-rose-400 font-bold">Survival Mode</p>
+                <h1 id="widgetClock" class="text-3xl font-bold text-white tracking-tight mt-0.5">17:36</h1>
+                <p class="text-xs text-slate-300 mt-0.5">100 Random Pokémon • 3 Lives</p>
+              </div>
+              <!-- Pokéball SVG -->
+              <div class="w-12 h-12 rounded-full border-2 border-slate-200 overflow-hidden shadow-md animate-float flex flex-col relative">
+                <div class="h-1/2 bg-rose-600 border-b-2 border-slate-900"></div>
+                <div class="h-1/2 bg-white"></div>
+                <div class="w-4 h-4 rounded-full bg-white border-2 border-slate-900 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-700/60 flex items-center justify-between text-xs">
+              <span class="text-slate-400">Best Correct Score:</span>
+              <span id="homeBestScore" class="font-poke font-bold text-yellow-300">0 / 100</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- App Grid -->
+        <div class="my-auto py-4 z-10">
+          <div class="grid grid-cols-3 gap-y-6 gap-x-4 justify-items-center">
+            <!-- Main App: Start 100 Survival -->
+            <button onclick="startSurvivalApp()" class="app-icon-btn flex flex-col items-center gap-1.5 focus:outline-none">
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-500 via-red-600 to-amber-500 p-[2px] shadow-xl">
+                <div class="w-full h-full bg-gradient-to-b from-slate-900 to-rose-950 rounded-[14px] flex flex-col items-center justify-center relative">
+                  <span class="font-poke text-xl font-bold text-yellow-300 drop-shadow">100</span>
+                  <span class="text-[8px] uppercase tracking-widest text-rose-200 font-bold">LIVES:3</span>
+                </div>
+              </div>
+              <span class="text-[11px] font-medium text-white drop-shadow text-center leading-tight">Survival<br/>Quiz</span>
+            </button>
+
+            <!-- App 2: Trainer Titles -->
+            <button onclick="openTitlesModal()" class="app-icon-btn flex flex-col items-center gap-1.5 focus:outline-none">
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-800 p-[2px] shadow-lg">
+                <div class="w-full h-full bg-slate-900 rounded-[14px] flex items-center justify-center text-2xl">
+                  🏆
+                </div>
+              </div>
+              <span class="text-[11px] font-medium text-slate-200 text-center leading-tight">Trainer<br/>Titles</span>
+            </button>
+
+            <!-- App 3: Sound Toggle -->
+            <button onclick="toggleSound()" class="app-icon-btn flex flex-col items-center gap-1.5 focus:outline-none">
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-800 p-[2px] shadow-lg">
+                <div class="w-full h-full bg-slate-900 rounded-[14px] flex items-center justify-center">
+                  <span id="homeSoundIcon" class="text-2xl">🔊</span>
+                </div>
+              </div>
+              <span id="homeSoundLabel" class="text-[11px] font-medium text-slate-200 text-center leading-tight">Sound<br/>ON</span>
+            </button>
+          </div>
+
+          <div class="mt-8 bg-rose-500/10 border border-rose-400/30 rounded-2xl p-3 text-center backdrop-blur-sm">
+            <p class="text-xs text-rose-100 leading-relaxed">
+              Answer up to <strong class="text-yellow-300">100 random Pokémon</strong> from all 9 regions. You have <strong class="text-rose-300">3 lives ❤️❤️❤️</strong> — 3 mistakes and the game ends!
+            </p>
+          </div>
+        </div>
+
+        <!-- Bottom Dock -->
+        <div class="bg-slate-900/75 backdrop-blur-xl border border-white/10 rounded-3xl p-2.5 flex items-center justify-around z-10">
+          <button onclick="startSurvivalApp()" class="px-5 h-12 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 flex items-center justify-center text-slate-950 font-poke font-bold text-sm shadow-md active:scale-90 transition">
+            Play 100 Survival
+          </button>
+          <button onclick="openTitlesModal()" class="w-12 h-12 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-yellow-400 active:scale-90 transition">
+            🏆
+          </button>
+          <button onclick="toggleSound()" class="w-12 h-12 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-200 active:scale-90 transition">
+            <span id="dockSoundIcon">🔊</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 2: SPLASH SCREEN                                     -->
+      <!-- ========================================================= -->
+      <div id="viewSplash" class="hidden flex-1 bg-gradient-to-b from-rose-950 via-slate-900 to-slate-950 flex flex-col items-center justify-between p-6 text-center">
+        <div class="mt-8">
+          <span class="px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-[10px] uppercase tracking-widest font-bold">
+            All 9 Regions • 1,025 Pokédex
+          </span>
+        </div>
+
+        <div class="flex flex-col items-center my-auto">
+          <div class="w-28 h-28 rounded-full border-4 border-slate-100 overflow-hidden shadow-2xl animate-float flex flex-col relative mb-5">
+            <div class="h-1/2 bg-rose-600 border-b-4 border-slate-900"></div>
+            <div class="h-1/2 bg-white"></div>
+            <div class="w-9 h-9 rounded-full bg-white border-4 border-slate-900 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+          </div>
+          <h2 class="font-poke text-3xl font-bold text-yellow-300 tracking-wide leading-tight drop-shadow">
+            100-Question<br/>Survival!
+          </h2>
+          <p class="text-xs text-slate-300 mt-2">
+            3 Lives ❤️❤️❤️ • 5s Timer • Random Silhouettes
+          </p>
+        </div>
+
+        <div class="w-full mb-4 space-y-2.5">
+          <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden border border-slate-700">
+            <div id="splashProgressBar" class="h-full bg-gradient-to-r from-rose-500 via-yellow-400 to-amber-500 w-0 transition-all duration-300"></div>
+          </div>
+          <p id="splashStatusText" class="text-[11px] text-yellow-200 font-medium">Loading 1,025 Pokémon...</p>
+          <button id="splashEnterBtn" onclick="enterQuizFromSplash()" class="hidden w-full py-3 rounded-2xl bg-gradient-to-r from-yellow-400 to-amber-500 text-slate-950 font-poke font-bold text-base shadow-lg active:scale-95 transition">
+            Begin Survival! ⚡
+          </button>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3: MAIN QUIZ SCREEN                                  -->
+      <!-- ========================================================= -->
+      <div id="viewQuiz" class="hidden flex-1 flex flex-col bg-[#0b0f19] overflow-hidden">
+        <!-- Top Control Bar -->
+        <div class="px-3 pt-1 pb-2 bg-slate-900/95 border-b border-rose-500/20 flex items-center justify-between gap-2 shrink-0">
+          <button onclick="goHome()" class="flex-1 py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold flex items-center justify-center gap-1 border border-slate-700 active:scale-95 transition">
+            <span>🏠</span><span>Home</span>
+          </button>
+          <button onclick="resetQuiz()" class="flex-1 py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-yellow-300 text-[11px] font-semibold flex items-center justify-center gap-1 border border-slate-700 active:scale-95 transition">
+            <span>🔄</span><span>Restart</span>
+          </button>
+          <button onclick="toggleSound()" class="flex-1 py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 text-[11px] font-semibold flex items-center justify-center gap-1 border border-slate-700 active:scale-95 transition">
+            <span id="quizSoundIcon">🔊</span><span>Sound</span>
+          </button>
+        </div>
+
+        <!-- Score, Lives & 5s Timer -->
+        <div class="px-4 py-2 bg-slate-900/80 border-b border-slate-800 shrink-0">
+          <div class="flex items-center justify-between text-xs">
+            <span id="regionBadge" class="px-2.5 py-0.5 rounded-full bg-blue-500/20 border border-blue-400/40 text-blue-300 font-poke font-bold text-[11px]">
+              Q1/100
+            </span>
+
+            <!-- 3 Lives Display -->
+            <div id="livesDisplay" class="flex items-center gap-1 text-sm" aria-label="Lives Remaining">
+              <span>❤️</span><span>❤️</span><span>❤️</span>
+            </div>
+
+            <span class="text-slate-300 font-semibold">
+              Correct: <strong id="scoreDisplay" class="text-yellow-400">0</strong>
+            </span>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="mt-2 w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+            <div id="overallProgressBar" class="h-full bg-gradient-to-r from-rose-500 via-yellow-400 to-emerald-400 transition-all duration-300" style="width: 1%"></div>
+          </div>
+
+          <!-- 5-Second Countdown Timer -->
+          <div class="mt-2">
+            <div class="flex justify-between text-[10px] text-yellow-300 mb-0.5 font-semibold">
+              <span>⏳ Time Remaining</span>
+              <span id="questionTimerText">5.0s</span>
+            </div>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+              <div id="questionTimerBar" class="h-full bg-gradient-to-r from-emerald-400 via-yellow-400 to-rose-500 transition-all duration-100" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz Body -->
+        <div id="quizBody" class="flex-1 overflow-y-auto custom-scroll p-4 flex flex-col justify-between">
+          <div>
+            <!-- Silhouette Stage -->
+            <div class="poke-stage rounded-3xl border-2 border-yellow-400/60 h-48 flex items-center justify-center shadow-inner mb-3">
+              <img
+                id="pokemonImg"
+                src=""
+                alt="Who's That Pokémon Silhouette"
+                class="poke-sprite poke-silhouette w-36 h-36 object-contain z-10"
+              />
+              <span id="dexNumberBadge" class="absolute top-2.5 right-3 z-20 px-2 py-0.5 rounded-full bg-slate-950/70 text-yellow-300 font-bold text-[10px]">
+                #???
+              </span>
+            </div>
+
+            <h3 id="questionPrompt" class="font-poke text-lg font-bold text-center text-white mb-3">
+              Who's That Pokémon?
+            </h3>
+
+            <!-- Multiple Choice Options -->
+            <div id="optionsContainer" class="grid grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <!-- Feedback & Skip Button -->
+          <div class="mt-3 pt-1">
+            <div id="feedbackBox" class="hidden rounded-2xl p-2.5 text-xs mb-2 border text-center">
+              <p id="feedbackTitle" class="font-bold"></p>
+              <p id="feedbackDetail" class="text-slate-200 text-[11px]"></p>
+            </div>
+            <button id="nextQuestionBtn" onclick="nextQuestion()" class="hidden w-full py-2.5 rounded-2xl bg-gradient-to-r from-yellow-400 to-amber-500 text-slate-950 font-poke font-bold text-sm shadow-lg active:scale-95 transition">
+              Next Pokémon ➔
+            </button>
+          </div>
+        </div>
+
+        <!-- Final Result / Game Over Screen -->
+        <div id="quizResultScreen" class="hidden flex-1 overflow-y-auto custom-scroll p-5 flex flex-col items-center justify-between text-center">
+          <div class="w-full">
+            <span id="resultStatusBadge" class="px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-[10px] uppercase tracking-widest font-bold">
+              3 Mistakes — Game Over
+            </span>
+
+            <div class="mt-4 bg-gradient-to-b from-slate-900 to-rose-950/60 border-2 border-yellow-400/50 rounded-3xl p-5 shadow-2xl">
+              <div class="text-4xl mb-2" id="finalRankIcon">🧢</div>
+              <p class="text-xs uppercase tracking-widest text-slate-400">Title Earned</p>
+              <h2 id="finalTitleName" class="font-poke text-2xl font-bold text-yellow-300 mt-1">
+                Rookie Trainer
+              </h2>
+              <p id="finalTitleDesc" class="text-xs text-slate-300 mt-2">
+                Keep training to climb higher!
+              </p>
+
+              <div class="mt-4 pt-4 border-t border-slate-700/70 grid grid-cols-2 gap-3">
+                <div class="bg-slate-950/60 rounded-2xl p-2.5">
+                  <p class="text-[10px] text-slate-400 uppercase">Correct Answers</p>
+                  <p class="text-xl font-extrabold text-yellow-400"><span id="finalScoreNum">0</span><span class="text-xs text-slate-500">/100</span></p>
+                </div>
+                <div class="bg-slate-950/60 rounded-2xl p-2.5">
+                  <p class="text-[10px] text-slate-400 uppercase">Mistakes</p>
+                  <p class="text-xl font-extrabold text-rose-400"><span id="finalMistakesNum">3</span>/3</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="w-full space-y-2.5 mt-5">
+            <button onclick="resetQuiz()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-yellow-400 to-amber-500 text-slate-950 font-poke font-bold text-sm shadow-lg active:scale-95 transition">
+              🔄 Try Again (New 100 Random)
+            </button>
+            <button onclick="openTitlesModal()" class="w-full py-2.5 rounded-2xl bg-slate-800 border border-yellow-400/30 text-yellow-300 text-xs font-semibold active:scale-95 transition">
+              🏆 View All Trainer Titles
+            </button>
+            <button onclick="goHome()" class="w-full py-2.5 rounded-2xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-semibold active:scale-95 transition">
+              🏠 Back to Home
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal: Trainer Titles (Count-Based) -->
+      <div id="titlesModal" class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-md z-50 flex flex-col p-4 pt-10">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+          <div>
+            <h3 class="font-poke text-base font-bold text-yellow-300">Survival Titles</h3>
+            <p class="text-[11px] text-slate-400">Earned by total correct answers</p>
+          </div>
+          <button onclick="closeTitlesModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-200 flex items-center justify-center text-sm font-bold border border-slate-700">
+            ✕
+          </button>
+        </div>
+        <div id="titlesListContainer" class="flex-1 overflow-y-auto custom-scroll py-3 space-y-2.5"></div>
+        <button onclick="closeTitlesModal()" class="mt-2 w-full py-2.5 rounded-2xl bg-yellow-400 text-slate-950 font-poke font-bold text-xs">
+          Close
+        </button>
+      </div>
+
+      <!-- Toast -->
+      <div id="toastBanner" class="pointer-events-none opacity-0 transition-all duration-300 absolute top-12 left-4 right-4 z-50 bg-gradient-to-r from-yellow-400 to-amber-500 text-slate-950 rounded-2xl px-4 py-2 shadow-2xl flex items-center gap-2.5">
+        <span id="toastIcon" class="text-lg">⚡</span>
+        <div class="text-left">
+          <p id="toastHeading" class="text-[11px] font-extrabold uppercase">Update</p>
+          <p id="toastMessage" class="text-xs font-bold">Ready!</p>
+        </div>
+      </div>
+
+      <!-- Home Indicator Bar -->
+      <div class="h-6 bg-transparent flex items-center justify-center shrink-0 z-40">
+        <button onclick="goHome()" class="w-32 h-1.5 bg-slate-400/50 hover:bg-white rounded-full transition"></button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. POKÉMON REGIONS & FALLBACK DATABASE
+       ========================================================================= */
+    const REGION_META = [
+      { key: "Kanto",  start: 1,   end: 151 },
+      { key: "Johto",  start: 152, end: 251 },
+      { key: "Hoenn",  start: 252, end: 386 },
+      { key: "Sinnoh", start: 387, end: 493 },
+      { key: "Unova",  start: 494, end: 649 },
+      { key: "Kalos",  start: 650, end: 721 },
+      { key: "Alola",  start: 722, end: 809 },
+      { key: "Galar",  start: 810, end: 905 },
+      { key: "Paldea", start: 906, end: 1025 }
+    ];
+
+    /* Fallback list if offline (100+ iconic Pokémon across all 9 regions) */
+    const FALLBACK_POKEMON = [
+      [1,"Bulbasaur","Kanto"],[4,"Charmander","Kanto"],[7,"Squirtle","Kanto"],[25,"Pikachu","Kanto"],[39,"Jigglypuff","Kanto"],
+      [52,"Meowth","Kanto"],[54,"Psyduck","Kanto"],[6,"Charizard","Kanto"],[94,"Gengar","Kanto"],[95,"Onix","Kanto"],
+      [129,"Magikarp","Kanto"],[130,"Gyarados","Kanto"],[131,"Lapras","Kanto"],[133,"Eevee","Kanto"],[143,"Snorlax","Kanto"],
+      [149,"Dragonite","Kanto"],[150,"Mewtwo","Kanto"],[151,"Mew","Kanto"],[59,"Arcanine","Kanto"],[65,"Alakazam","Kanto"],
+      [152,"Chikorita","Johto"],[155,"Cyndaquil","Johto"],[158,"Totodile","Johto"],[172,"Pichu","Johto"],[175,"Togepi","Johto"],
+      [181,"Ampharos","Johto"],[196,"Espeon","Johto"],[197,"Umbreon","Johto"],[202,"Wobbuffet","Johto"],[212,"Scizor","Johto"],
+      [214,"Heracross","Johto"],[243,"Raikou","Johto"],[244,"Entei","Johto"],[245,"Suicune","Johto"],[248,"Tyranitar","Johto"],
+      [249,"Lugia","Johto"],[250,"Ho-Oh","Johto"],[251,"Celebi","Johto"],
+      [252,"Treecko","Hoenn"],[255,"Torchic","Hoenn"],[258,"Mudkip","Hoenn"],[282,"Gardevoir","Hoenn"],[306,"Aggron","Hoenn"],
+      [330,"Flygon","Hoenn"],[350,"Milotic","Hoenn"],[359,"Absol","Hoenn"],[373,"Salamence","Hoenn"],[376,"Metagross","Hoenn"],
+      [382,"Kyogre","Hoenn"],[383,"Groudon","Hoenn"],[384,"Rayquaza","Hoenn"],[385,"Jirachi","Hoenn"],[386,"Deoxys","Hoenn"],
+      [387,"Turtwig","Sinnoh"],[390,"Chimchar","Sinnoh"],[393,"Piplup","Sinnoh"],[405,"Luxray","Sinnoh"],[445,"Garchomp","Sinnoh"],
+      [447,"Riolu","Sinnoh"],[448,"Lucario","Sinnoh"],[479,"Rotom","Sinnoh"],[483,"Dialga","Sinnoh"],[484,"Palkia","Sinnoh"],
+      [487,"Giratina","Sinnoh"],[491,"Darkrai","Sinnoh"],[493,"Arceus","Sinnoh"],
+      [495,"Snivy","Unova"],[498,"Tepig","Unova"],[501,"Oshawott","Unova"],[530,"Excadrill","Unova"],[553,"Krookodile","Unova"],
+      [571,"Zoroark","Unova"],[609,"Chandelure","Unova"],[635,"Hydreigon","Unova"],[643,"Reshiram","Unova"],[644,"Zekrom","Unova"],
+      [650,"Chespin","Kalos"],[653,"Fennekin","Kalos"],[656,"Froakie","Kalos"],[658,"Greninja","Kalos"],[681,"Aegislash","Kalos"],
+      [700,"Sylveon","Kalos"],[715,"Noivern","Kalos"],[716,"Xerneas","Kalos"],[717,"Yveltal","Kalos"],[718,"Zygarde","Kalos"],
+      [722,"Rowlet","Alola"],[725,"Litten","Alola"],[728,"Popplio","Alola"],[778,"Mimikyu","Alola"],[785,"Tapu Koko","Alola"],
+      [791,"Solgaleo","Alola"],[792,"Lunala","Alola"],[800,"Necrozma","Alola"],
+      [810,"Grookey","Galar"],[813,"Scorbunny","Galar"],[816,"Sobble","Galar"],[815,"Cinderace","Galar"],[823,"Corviknight","Galar"],
+      [849,"Toxtricity","Galar"],[887,"Dragapult","Galar"],[888,"Zacian","Galar"],[889,"Zamazenta","Galar"],[890,"Eternatus","Galar"],
+      [906,"Sprigatito","Paldea"],[909,"Fuecoco","Paldea"],[912,"Quaxly","Paldea"],[937,"Ceruledge","Paldea"],[959,"Tinkaton","Paldea"],
+      [980,"Clodsire","Paldea"],[983,"Kingambit","Paldea"],[1000,"Gholdengo","Paldea"],[1007,"Koraidon","Paldea"],[1008,"Miraidon","Paldea"]
+    ];
+
+    /* Survival Titles based on exact number of CORRECT answers (0–100) */
+    const SURVIVAL_TITLES = [
+      { min: 0,  max: 4,   title: "Rookie Trainer",     icon: "🧢", desc: "Just stepped out onto Route 1." },
+      { min: 5,  max: 14,  title: "Bug Catcher",        icon: "🦋", desc: "Starting to recognize silhouettes in the grass." },
+      { min: 15, max: 29,  title: "Ace Trainer",        icon: "⚡", desc: "Solid reflexes and growing Pokédex memory!" },
+      { min: 30, max: 49,  title: "Gym Leader",         icon: "🎖️", desc: "Impressive streak across multiple regions." },
+      { min: 50, max: 69,  title: "Elite Four",         icon: "🔥", desc: "Elite recognition under the 5-second clock!" },
+      { min: 70, max: 89,  title: "Pokémon Champion",   icon: "🏆", desc: "You rule the regional leagues!" },
+      { min: 90, max: 99,  title: "Pokédex Master",     icon: "🌟", desc: "Almost flawless across all 9 regions!" },
+      { min: 100, max: 100, title: "Grand Professor",   icon: "👑", desc: "100/100 PERFECT SURVIVAL! Unrivaled legend!" }
+    ];
+
+    let FULL_POKEMON_LIST = null;
+    let isLoadingDb = false;
+
+    function formatPokemonName(slug) {
+      return slug.split('-').map(p => p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
+    }
+
+    function getRegionById(id) {
+      const found = REGION_META.find(r => id >= r.start && id <= r.end);
+      return found ? found.key : "Unknown";
+    }
+
+    async function ensureFullPokemonList() {
+      if (FULL_POKEMON_LIST) return FULL_POKEMON_LIST;
+      if (isLoadingDb) return FALLBACK_POKEMON;
+      isLoadingDb = true;
+      try {
+        const res = await fetch('https://pokeapi.co/api/v2/pokemon-species?limit=1025');
+        if (!res.ok) throw new Error('Network error');
+        const data = await res.json();
+        FULL_POKEMON_LIST = data.results.map((entry, idx) => {
+          const id = idx + 1;
+          return [id, formatPokemonName(entry.name), getRegionById(id)];
+        });
+        return FULL_POKEMON_LIST;
+      } catch (err) {
+        console.warn('Using fallback Pokémon list:', err);
+        return FALLBACK_POKEMON;
+      } finally {
+        isLoadingDb = false;
+      }
+    }
+
+    function getPokemonImageUrl(id) {
+      return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+    }
+
+    /* =========================================================================
+       2. AUDIO SYNTHESIZER (NO EXTERNAL FILES)
+       ========================================================================= */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const playTone = (freq, start, dur, wave = 'sine', vol = 0.09) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(vol, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + dur);
+        };
+
+        if (type === 'click') {
+          playTone(540, now, 0.08, 'sine', 0.07);
+        } else if (type === 'correct') {
+          playTone(587.33, now, 0.14, 'triangle', 0.1);
+          playTone(880, now + 0.1, 0.25, 'triangle', 0.1);
+        } else if (type === 'wrong') {
+          playTone(220, now, 0.2, 'sawtooth', 0.08);
+          playTone(150, now + 0.14, 0.28, 'sawtooth', 0.08);
+        } else if (type === 'reveal') {
+          playTone(523.25, now, 0.12, 'triangle', 0.08);
+          playTone(659.25, now + 0.08, 0.12, 'triangle', 0.08);
+          playTone(783.99, now + 0.16, 0.28, 'triangle', 0.08);
+        }
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       3. GAME STATE: 100 RANDOM QUESTIONS & 3 LIVES
+       ========================================================================= */
+    const TOTAL_QUESTIONS = 100;
+    const MAX_MISTAKES = 3;
+    const QUESTION_SECONDS = 5;
+    const AUTO_NEXT_DELAY_MS = 1200;
+
+    let quizDeck = [];
+    let currentIndex = 0;
+    let score = 0;
+    let mistakes = 0;
+    let bestScoreEver = 0;
+    let answeredCurrent = false;
+    let timerInterval = null;
+    let autoNextTimeout = null;
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function buildSurvivalDeck() {
+      const pool = FULL_POKEMON_LIST || FALLBACK_POKEMON;
+      const allNames = pool.map(p => p[1]);
+      const chosen = shuffleArray(pool).slice(0, Math.min(TOTAL_QUESTIONS, pool.length));
+
+      return chosen.map(([id, name, region]) => {
+        const distractors = [];
+        while (distractors.length < 3) {
+          const randName = allNames[Math.floor(Math.random() * allNames.length)];
+          if (randName !== name && !distractors.includes(randName)) {
+            distractors.push(randName);
+          }
+        }
+        return {
+          id,
+          name,
+          region,
+          options: shuffleArray([name, ...distractors])
+        };
+      });
+    }
+
+    function getTitleForScore(correctCount) {
+      return SURVIVAL_TITLES.find(t => correctCount >= t.min && correctCount <= t.max) || SURVIVAL_TITLES[0];
+    }
+
+    /* =========================================================================
+       4. UI & NAVIGATION
+       ========================================================================= */
+    function updateClock() {
+      const now = new Date();
+      const str = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      document.getElementById('statusTime').textContent = str;
+      document.getElementById('widgetClock').textContent = str;
+    }
+    setInterval(updateClock, 10000);
+    updateClock();
+
+    function showView(viewId) {
+      clearTimers();
+      ['viewHome', 'viewSplash', 'viewQuiz'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(viewId).classList.remove('hidden');
+    }
+
+    function goHome() {
+      playSound('click');
+      showView('viewHome');
+      document.getElementById('homeBestScore').textContent = `${bestScoreEver} / ${TOTAL_QUESTIONS}`;
+    }
+
+    async function startSurvivalApp() {
+      playSound('reveal');
+      showView('viewSplash');
+
+      const bar = document.getElementById('splashProgressBar');
+      const status = document.getElementById('splashStatusText');
+      const btn = document.getElementById('splashEnterBtn');
+      bar.style.width = '20%';
+      btn.classList.add('hidden');
+      status.textContent = FULL_POKEMON_LIST ? 'Shuffling 100 random Pokémon...' : 'Fetching all 1,025 Pokémon...';
+
+      await ensureFullPokemonList();
+      bar.style.width = '80%';
+      status.textContent = FULL_POKEMON_LIST
+        ? '1,025 Pokémon ready! Selecting 100...'
+        : 'Using offline Pokédex backup...';
+
+      setTimeout(() => {
+        bar.style.width = '100%';
+        status.textContent = '3 Lives Ready — Good Luck!';
+        btn.classList.remove('hidden');
+      }, 300);
+    }
+
+    function enterQuizFromSplash() {
+      playSound('click');
+      showView('viewQuiz');
+      startNewRun();
+    }
+
+    function showToast(heading, message, icon = '⚡') {
+      const toast = document.getElementById('toastBanner');
+      document.getElementById('toastHeading').textContent = heading;
+      document.getElementById('toastMessage').textContent = message;
+      document.getElementById('toastIcon').textContent = icon;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-2');
+      }, 2000);
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      if (soundEnabled) playSound('click');
+      const icon = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('homeSoundIcon').textContent = icon;
+      document.getElementById('homeSoundLabel').innerHTML = `Sound<br/>${soundEnabled ? 'ON' : 'OFF'}`;
+      document.getElementById('dockSoundIcon').textContent = icon;
+      document.getElementById('quizSoundIcon').textContent = icon;
+      showToast('Sound', soundEnabled ? 'Audio ON' : 'Audio Muted', icon);
+    }
+
+    function renderLives() {
+      const container = document.getElementById('livesDisplay');
+      const remaining = MAX_MISTAKES - mistakes;
+      let html = '';
+      for (let i = 0; i < MAX_MISTAKES; i++) {
+        html += i < remaining ? '<span>❤️</span>' : '<span class="opacity-30 grayscale">🖤</span>';
+      }
+      container.innerHTML = html;
+    }
+
+    /* =========================================================================
+       5. SURVIVAL QUIZ ENGINE
+       ========================================================================= */
+    function clearTimers() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      if (autoNextTimeout) { clearTimeout(autoNextTimeout); autoNextTimeout = null; }
+    }
+
+    function startNewRun() {
+      clearTimers();
+      quizDeck = buildSurvivalDeck();
+      currentIndex = 0;
+      score = 0;
+      mistakes = 0;
+      answeredCurrent = false;
+
+      document.getElementById('quizResultScreen').classList.add('hidden');
+      document.getElementById('quizBody').classList.remove('hidden');
+      document.getElementById('scoreDisplay').textContent = '0';
+      renderLives();
+      renderQuestion();
+    }
+
+    function resetQuiz() {
+      playSound('reveal');
+      showToast('Restart', 'New 100 random Pokémon loaded!', '🔄');
+      startNewRun();
+    }
+
+    function renderQuestion() {
+      clearTimers();
+      answeredCurrent = false;
+
+      const item = quizDeck[currentIndex];
+      const num = currentIndex + 1;
+      document.getElementById('regionBadge').textContent = `${item.region} • Q${num}/${quizDeck.length}`;
+      document.getElementById('overallProgressBar').style.width = `${(num / quizDeck.length) * 100}%`;
+
+      const img = document.getElementById('pokemonImg');
+      img.className = 'poke-sprite poke-silhouette w-36 h-36 object-contain z-10';
+      img.src = getPokemonImageUrl(item.id);
+
+      document.getElementById('dexNumberBadge').textContent = '#???';
+      document.getElementById('questionPrompt').textContent = "Who's That Pokémon?";
+
+      document.getElementById('feedbackBox').classList.add('hidden');
+      document.getElementById('nextQuestionBtn').classList.add('hidden');
+
+      const opts = document.getElementById('optionsContainer');
+      opts.innerHTML = '';
+      item.options.forEach(name => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn py-3 px-2 rounded-2xl bg-slate-900/90 border border-slate-700 text-white font-poke font-semibold text-sm shadow-sm active:scale-95';
+        btn.dataset.name = name;
+        btn.textContent = name;
+        btn.onclick = () => selectAnswer(name, false);
+        opts.appendChild(btn);
+      });
+
+      startTimer();
+    }
+
+    function startTimer() {
+      clearTimers();
+      let left = QUESTION_SECONDS;
+      const tText = document.getElementById('questionTimerText');
+      const tBar = document.getElementById('questionTimerBar');
+      tText.textContent = `${left.toFixed(1)}s`;
+      tBar.style.width = '100%';
+
+      timerInterval = setInterval(() => {
+        left -= 0.1;
+        if (left <= 0) {
+          left = 0;
+          clearTimers();
+          tText.textContent = '0.0s';
+          tBar.style.width = '0%';
+          selectAnswer(null, true);
+        } else {
+          tText.textContent = `${left.toFixed(1)}s`;
+          tBar.style.width = `${(left / QUESTION_SECONDS) * 100}%`;
+        }
+      }, 100);
+    }
+
+    function selectAnswer(chosen, isTimeout = false) {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+      clearTimers();
+
+      const item = quizDeck[currentIndex];
+      const correct = !isTimeout && chosen === item.name;
+
+      if (correct) {
+        score++;
+        if (score > bestScoreEver) bestScoreEver = score;
+        document.getElementById('scoreDisplay').textContent = score;
+        playSound('correct');
+      } else {
+        mistakes++;
+        renderLives();
+        playSound('wrong');
+      }
+
+      // Reveal silhouette
+      const img = document.getElementById('pokemonImg');
+      img.classList.remove('poke-silhouette');
+      img.classList.add('poke-revealed');
+      document.getElementById('dexNumberBadge').textContent = `#${String(item.id).padStart(3, '0')}`;
+      document.getElementById('questionPrompt').textContent = `It's ${item.name}!`;
+
+      document.querySelectorAll('#optionsContainer .option-btn').forEach(btn => {
+        btn.disabled = true;
+        if (btn.dataset.name === item.name) {
+          btn.classList.add('bg-emerald-900/90', 'border-emerald-400', 'text-emerald-100');
+        } else if (!isTimeout && btn.dataset.name === chosen && !correct) {
+          btn.classList.add('bg-rose-900/90', 'border-rose-400', 'text-rose-100');
+        } else {
+          btn.classList.add('opacity-50');
+        }
+      });
+
+      const fb = document.getElementById('feedbackBox');
+      const ft = document.getElementById('feedbackTitle');
+      const fd = document.getElementById('feedbackDetail');
+      fb.classList.remove('hidden', 'bg-emerald-950/70', 'border-emerald-500/40', 'bg-rose-950/70', 'border-rose-500/40');
+      if (correct) {
+        fb.classList.add('bg-emerald-950/70', 'border-emerald-500/40');
+        ft.textContent = '✨ Correct! +1';
+        ft.className = 'font-bold text-emerald-300';
+      } else if (isTimeout) {
+        fb.classList.add('bg-rose-950/70', 'border-rose-500/40');
+        ft.textContent = `⏳ Time's Up! (${mistakes}/3 mistakes)`;
+        ft.className = 'font-bold text-rose-300';
+      } else {
+        fb.classList.add('bg-rose-950/70', 'border-rose-500/40');
+        ft.textContent = `❌ Wrong! (${mistakes}/3 mistakes)`;
+        ft.className = 'font-bold text-rose-300';
+      }
+      fd.textContent = `${item.name} (${item.region} #${item.id})`;
+
+      const isGameOver = mistakes >= MAX_MISTAKES;
+      const isDeckFinished = currentIndex >= quizDeck.length - 1;
+
+      const nextBtn = document.getElementById('nextQuestionBtn');
+      if (isGameOver || isDeckFinished) {
+        nextBtn.textContent = isGameOver ? 'Game Over — See Final Title 🏆' : 'Completed 100! See Title 👑';
+      } else {
+        nextBtn.textContent = 'Next Pokémon ➔';
+      }
+      nextBtn.classList.remove('hidden');
+
+      autoNextTimeout = setTimeout(() => { nextQuestion(); }, AUTO_NEXT_DELAY_MS);
+    }
+
+    function nextQuestion() {
+      clearTimers();
+      playSound('click');
+      if (mistakes >= MAX_MISTAKES || currentIndex >= quizDeck.length - 1) {
+        showResults();
+      } else {
+        currentIndex++;
+        renderQuestion();
+      }
+    }
+
+    function showResults() {
+      clearTimers();
+      playSound('reveal');
+      document.getElementById('quizBody').classList.add('hidden');
+      document.getElementById('quizResultScreen').classList.remove('hidden');
+
+      if (score > bestScoreEver) bestScoreEver = score;
+      const rank = getTitleForScore(score);
+      const badge = document.getElementById('resultStatusBadge');
+
+      if (mistakes >= MAX_MISTAKES) {
+        badge.textContent = '3 Mistakes — Game Over';
+        badge.className = 'px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-[10px] uppercase tracking-widest font-bold';
+      } else {
+        badge.textContent = '100 Questions Completed!';
+        badge.className = 'px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] uppercase tracking-widest font-bold';
+      }
+
+      document.getElementById('finalRankIcon').textContent = rank.icon;
+      document.getElementById('finalTitleName').textContent = rank.title;
+      document.getElementById('finalTitleDesc').textContent = rank.desc;
+      document.getElementById('finalScoreNum').textContent = score;
+      document.getElementById('finalMistakesNum').textContent = mistakes;
+    }
+
+    /* =========================================================================
+       6. TRAINER TITLES MODAL
+       ========================================================================= */
+    function openTitlesModal() {
+      playSound('click');
+      const list = document.getElementById('titlesListContainer');
+      list.innerHTML = '';
+      SURVIVAL_TITLES.forEach(r => {
+        const unlocked = bestScoreEver >= r.min;
+        const card = document.createElement('div');
+        card.className = `p-3 rounded-2xl border ${unlocked ? 'bg-slate-900 border-yellow-400/40 text-white' : 'bg-slate-900/40 border-slate-800 text-slate-500'}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xl ${unlocked ? '' : 'grayscale opacity-40'}">${r.icon}</span>
+              <div>
+                <p class="font-poke font-bold text-xs ${unlocked ? 'text-yellow-300' : 'text-slate-400'}">${r.title}</p>
+                <p class="text-[10px]">${r.min}${r.min === r.max ? '' : '–' + r.max} correct answers</p>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${unlocked ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-500'}">
+              ${unlocked ? 'UNLOCKED' : 'LOCKED'}
+            </span>
+          </div>
+          <p class="text-[11px] mt-1">${r.desc}</p>
+        `;
+        list.appendChild(card);
+      });
+      document.getElementById('titlesModal').classList.remove('hidden');
+    }
+
+    function closeTitlesModal() {
+      playSound('click');
+      document.getElementById('titlesModal').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
